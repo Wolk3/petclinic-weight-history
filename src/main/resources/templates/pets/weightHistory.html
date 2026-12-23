@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+
+<html xmlns:th="http://www.thymeleaf.org"
+  th:replace="~{fragments/layout :: layout (~{::body},'owners')}">
+
+  <body>
+
+    <h2>История массы питомца: <span th:text="${pet.name}">Name</span></h2>
+
+    <form th:action="@{/owners/{ownerId}/pets/{petId}/weights(ownerId=${owner.id}, petId=${pet.id})}"
+          th:object="${weightHistory}" method="post">
+      <table class="table table-striped">
+        <tr>
+          <th>Дата измерения</th>
+          <td>
+            <input type="date" th:field="*{measurementDate}" />
+            <span class="help-inline" th:if="${#fields.hasErrors('measurementDate')}"
+                  th:errors="*{measurementDate}"></span>
+          </td>
+        </tr>
+        <tr>
+          <th>Масса (кг)</th>
+          <td>
+            <input type="number" step="0.01" th:field="*{weightKg}" />
+            <span class="help-inline" th:if="${#fields.hasErrors('weightKg')}"
+                  th:errors="*{weightKg}"></span>
+          </td>
+        </tr>
+      </table>
+      <button type="submit" class="btn btn-default">Добавить измерение</button>
+    </form>
+
+    <br />
+    <br />
+
+    <h2>Записи</h2>
+    <table class="table table-striped">
+      <thead>
+        <tr>
+          <th>Дата</th>
+          <th>Масса (кг)</th>
+          <th>Изменение к предыдущему</th>
+          <th>Действие</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="row : ${rows}">
+          <td th:text="${#calendars.format(row.item.measurementDate, 'yyyy-MM-dd')}"></td>
+          <td th:text="${row.item.weightKg}"></td>
+          <td>
+            <span th:if="${row.difference != null}"
+                  th:text="${(row.difference > 0 ? '+' : '') + row.difference}"></span>
+            <span th:if="${row.difference == null}">—</span>
+          </td>
+          <td>
+            <form th:action="@{/owners/{ownerId}/pets/{petId}/weights/{wid}/delete(ownerId=${owner.id}, petId=${pet.id}, wid=${row.item.id})}"
+                  method="post">
+              <button type="submit" class="btn btn-default">Удалить</button>
+            </form>
+          </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(rows)}">
+          <td colspan="4">Пока нет ни одного измерения.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <a th:href="@{{id}(id=${owner.id})}" class="btn btn-default">Назад к владельцу</a>
+
+  </body>
+</html>
